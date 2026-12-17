@@ -1,0 +1,23 @@
+.venv/
+.vscode/
+.github/modernize/
+automate-env-pip/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+build/
+dist/
+tmp/
+.DS_Store
+.ipynb_checkpoints/
+output/demo/
+video/*.mp4
+video/*.mov
+video/*.mkv
+
+# Documents et brouillons personnels de Paul : ne pas publier sur GitHub.
+paul/

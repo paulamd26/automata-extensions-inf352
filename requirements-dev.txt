@@ -1,0 +1,2 @@
+# Tests, style, construction du PDF et notebooks.
+-e .[dev,docs,notebook]

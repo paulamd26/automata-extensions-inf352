@@ -1,0 +1,2 @@
+# Le projet et les dépendances d'exécution (versions dans pyproject.toml).
+-e .
