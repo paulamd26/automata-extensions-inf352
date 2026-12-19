@@ -14,11 +14,19 @@ sans être modifiée.
 - [Documentation PDF exhaustive](docs/Documentation_INF352.pdf) : API et exemples exécutables.
 - [Notebook avec les dessins](examples/Demonstration_INF352.ipynb).
 - [Démonstration des 62 algorithmes](examples/Tous_les_algorithmes.ipynb).
+- [Présentation vidéo et étapes du rendu](video/README.md).
 
 ## Installation
 
 **Python 3.10 ou plus récent** est requis. Python 3.12 convient.
 Vérifier la version avec `python3 --version` (macOS/Linux) ou `py --version` (Windows).
+
+Récupérer le dépôt, puis se placer dans son dossier :
+
+~~~bash
+git clone https://github.com/paulamd26/automata-extensions-inf352.git
+cd automata-extensions-inf352
+~~~
 
 ### macOS et Linux
 
@@ -67,6 +75,52 @@ Dans VS Code, ouvrir le dossier du projet, puis un `.ipynb`. Sélectionner le no
 Python de `.venv` et cliquer sur « Exécuter tout » (*Run All*). Si une ancienne copie
 du projet a déjà été importée, cliquer d'abord sur « Redémarrer le noyau » (*Restart Kernel*).
 
+
+## Démarrage rapide
+
+Cet automate reconnaît les mots contenant un nombre pair de `a` :
+
+~~~python
+from automata_extensions.fa import ExtendedDFA
+
+automate = ExtendedDFA(
+    states={"pair", "impair"},
+    input_symbols={"a", "b"},
+    transitions={
+        "pair": {"a": "impair", "b": "pair"},
+        "impair": {"a": "pair", "b": "impair"},
+    },
+    initial_state="pair",
+    final_states={"pair"},
+)
+
+assert automate.accepts("aab")
+assert not automate.accepts("ab")
+assert automate.shortest_words() == [""]  # Le mot vide est accepté.
+assert automate.minimize().is_equivalent(automate)
+assert automate.complement().accepts("ab")
+print(automate.run("aab"))
+~~~
+
+Construire un automate depuis une expression régulière ou une grammaire :
+
+~~~python
+from automata_extensions.fa import ExtendedNFA
+from automata_extensions.grammar import RegularGrammar
+
+nfa = ExtendedNFA.from_regex_thompson("(a|b)*abb")
+dfa = nfa.to_dfa().minimize()
+assert dfa.accepts("aabb")
+assert not dfa.accepts("abab")
+print(dfa.to_regex())
+
+grammaire = RegularGrammar({"S": [("a", "S"), ("b", None)]}, "S")
+assert grammaire.accepts("aab")
+print(grammaire.derive_tree("aab").sequence())
+~~~
+
+Après installation de Graphviz, `automate.svg("automate.svg")` exporte le dessin
+du premier exemple. Les algorithmes de calcul fonctionnent sans Graphviz.
 
 ## Fonctionnalités
 
@@ -163,6 +217,7 @@ Quelques choix d'implémentation :
 
 - **Déterminisation** : chaque état du DFA représente un ensemble d'états du NFA.
   Le calcul tient compte des transitions ε et ne construit que les ensembles accessibles.
+  Les fermetures ε déjà calculées sont réutilisées pendant chaque appel.
 - **Minimisation** : le remplissage d'une table repère les paires d'états
   distinguables. La variante de Brzozowski enchaîne deux fois les opérations
   de renversement et de déterminisation.
@@ -196,14 +251,26 @@ python -m pytest -v
 python -m pytest tests/test_cahier_des_charges.py -v
 python -m pytest tests/test_dfa.py -v
 python -m pytest --cov=automata_extensions --cov-report=term-missing
-python -m ruff check automata_extensions tests examples setup_windows.py
-python -m ruff format --check automata_extensions tests examples setup_windows.py
+python -m ruff check automata_extensions tests examples docs/build_documentation.py setup_windows.py
+python -m ruff format --check automata_extensions tests examples docs/build_documentation.py setup_windows.py
 python -m build
 ~~~
 
-Le PDF de référence est fourni dans `docs/Documentation_INF352.pdf`. Pour ouvrir
-et exécuter les notebooks du dossier `examples/`, installe l'extra notebook puis
-lance `python -m jupyterlab examples/` (facultatif).
+Le PDF de référence est fourni dans `docs/Documentation_INF352.pdf`.
+Les exemples autonomes sont définis dans `examples/api_examples.py` et exécutés
+par `tests/test_documentation.py`.
+
+Pour régénérer le PDF et actualiser les extraits de code du notebook des
+62 algorithmes (Graphviz requis) :
+
+~~~bash
+python -m pip install -e ".[docs]"
+python docs/build_documentation.py --sync-notebooks
+~~~
+
+Le générateur exécute les 189 exemples avant de construire le PDF. Pour ouvrir
+et exécuter les notebooks, installer l'extra `notebook`, puis lancer
+`python -m jupyterlab examples/`.
 
 ### Validation de la version 1.0.0
 

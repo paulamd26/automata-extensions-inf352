@@ -134,11 +134,14 @@ class ExtendedNFA(ExtendedFA, NFA):
 
         Les états du DFA sont des frozenset d'états du NFA. Les transitions
         vers l'ensemble vide sont omises : le résultat peut être partiel.
+        Les fermetures ε calculées sont réutilisées pendant cet appel.
         Coût exponentiel au pire, en nombre de sous-ensembles accessibles.
         """
         from .dfa import ExtendedDFA
 
         initial = self.epsilon_closure(self.initial_state)
+        closures = {frozenset({self.initial_state}): initial}
+        symbols = sorted(self.input_symbols)
         states, queue = {initial}, deque([initial])
         transitions, finals = {}, set()
         while queue:
@@ -146,13 +149,15 @@ class ExtendedNFA(ExtendedFA, NFA):
             transitions[active] = {}
             if active & self.final_states:
                 finals.add(active)
-            for symbol in sorted(self.input_symbols):
-                targets = {
+            for symbol in symbols:
+                targets = frozenset(
                     target
                     for state in active
                     for target in self.transitions.get(state, {}).get(symbol, ())
-                }
-                destination = self.epsilon_closure_of_set(targets)
+                )
+                if targets not in closures:
+                    closures[targets] = self.epsilon_closure_of_set(targets)
+                destination = closures[targets]
                 if not destination:
                     continue
                 transitions[active][symbol] = destination

@@ -1,0 +1,2 @@
+# Les documents PDF sont des fichiers binaires, même lorsque leurs flux sont encodés en texte.
+*.pdf binary
