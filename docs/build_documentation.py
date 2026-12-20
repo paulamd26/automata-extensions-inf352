@@ -200,6 +200,7 @@ def build_pdf(examples, results):
         Preformatted,
         SimpleDocTemplate,
         Spacer,
+        Table,
     )
 
     fontdir = Path(get_data_path()) / "fonts" / "ttf"
@@ -471,128 +472,137 @@ def build_pdf(examples, results):
             spaceAfter=10,
         )
     )
+
+    def reperes(rows, widths, *, header=False):
+        """Tableaux courts pour la projection, sans texte de narration."""
+        navy = colors.HexColor("#15354d")
+        teal = colors.HexColor("#126d75")
+        rules = [
+            ("FONTNAME", (0, 0), (-1, -1), "Body"),
+            ("FONTSIZE", (0, 0), (-1, -1), 9.5),
+            ("TEXTCOLOR", (0, 0), (-1, -1), navy),
+            ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
+            ("TOPPADDING", (0, 0), (-1, -1), 7),
+            ("BOTTOMPADDING", (0, 0), (-1, -1), 7),
+            ("LEFTPADDING", (0, 0), (-1, -1), 10),
+            ("FONTNAME", (0, 0), (0, -1), "Strong"),
+            ("TEXTCOLOR", (0, 0), (0, -1), teal),
+            (
+                "ROWBACKGROUNDS",
+                (0, int(header)),
+                (-1, -1),
+                [colors.HexColor("#eef5f6"), colors.HexColor("#f9fbfc")],
+            ),
+        ]
+        if header:
+            rules += [
+                ("BACKGROUND", (0, 0), (-1, 0), navy),
+                ("TEXTCOLOR", (0, 0), (-1, 0), colors.white),
+                ("FONTNAME", (0, 0), (-1, 0), "Strong"),
+                ("ALIGN", (1, 0), (-1, -1), "CENTER"),
+            ]
+        return Table(rows, colWidths=widths, style=rules, hAlign="LEFT")
+
     story += [
-        p(
-            "INF352    /    AUTOMATES FINIS    /    PAUL AMEDEGNATO",
-            "Label",
-        ),
-        Spacer(1, 6 * mm),
+        p("INF352    /    AUTOMATES FINIS", "Label"),
+        Spacer(1, 5 * mm),
         p("Extension pédagogique\nd’automata-lib", "TitleFR"),
-        p("Introduction", "H1FR"),
-        p(
-            "PAUL AMEDEGNATO  ·  INF352  ·  Automates finis",
-            "Intro",
+        p("Paul AMEDEGNATO   ·   Université Grenoble Alpes   ·   2026", "Intro"),
+        p("Python 3.10+    /    automata-lib 9.2.0    /    Licence MIT", "Label"),
+        Spacer(1, 6 * mm),
+        p("Organisation du dépôt", "H1FR"),
+        p("Le paquet automata_extensions", "H2FR"),
+        reperes(
+            [
+                ("fa/base.py", "Parcours, états utiles et dessins"),
+                ("fa/dfa.py", "Automates déterministes et minimisation"),
+                ("fa/nfa.py", "Transitions ε et déterminisation"),
+                ("fa/gnfa.py", "Automates à transitions étiquetées par des expressions"),
+                ("regex/", "Analyse, dérivées et construction de Thompson"),
+                ("grammar/", "Règles de production et arbres de dérivation"),
+            ],
+            [140, 340],
         ),
         Spacer(1, 4 * mm),
-        p("Au sommaire", "H1FR"),
-        p("1   Projet  →  2   Architecture  →  3   Démonstrations", "H2FR"),
-        Spacer(1, 3 * mm),
-        p("Le code", "H2FR"),
-        p(
-            "automata_extensions/    fa/  ·  regex/  ·  grammar/",
-            "Intro",
+        p("Du code à la démonstration", "H2FR"),
+        reperes(
+            [
+                ("tests/", "62 tests numérotés et vérifications complémentaires"),
+                ("examples/", "Exemples Python et deux notebooks exécutables"),
+                ("docs/", "Référence de l’API, générateur et illustrations"),
+                ("video/", "Guide de présentation et de sauvegarde"),
+            ],
+            [140, 340],
         ),
-        p(
-            "fa/  :  base commune, DFA, NFA, GNFA  ·  "
-            "regex/  :  expressions et dérivées  ·  "
-            "grammar/  :  grammaires et conversions",
-            "Intro",
-        ),
-        p("Les preuves", "H2FR"),
-        p(
-            "tests/  →  62 tests numérotés  ·  cas limites  ·  visualisation  ·  documentation",
-            "Intro",
-        ),
-        p("Les exemples", "H2FR"),
-        p(
-            "api_examples.py  ·  Demonstration_INF352.ipynb  ·  Tous_les_algorithmes.ipynb",
-            "Intro",
-        ),
-        p("Les supports", "H2FR"),
-        p(
-            "docs/  →  PDF + figures  ·  video/  →  copie de la présentation",
-            "Intro",
-        ),
-        p(
-            "Racine  ·  README  ·  pyproject.toml  ·  requirements  ·  setup_windows.py",
-            "Intro",
-        ),
+        Spacer(1, 4 * mm),
+        p("Installation à la racine du dépôt", "H2FR"),
+        p("README.md   ·   pyproject.toml   ·   requirements.txt   ·   setup_windows.py", "Intro"),
+        codeblock('python -m pip install -e ".[dev,notebook]"\npython -m pytest -q'),
         PageBreak(),
-        p("INF352    /    PRÉSENTATION", "Label"),
-        p("Présentation du projet", "H1FR"),
-        p(
-            "Lire  →  Parcourir  →  Transformer  →  Construire",
-            "Intro",
+        p("INF352    /    PRÉSENTATION DU PROJET", "Label"),
+        p("Du mot à l’automate", "H1FR"),
+        reperes(
+            [
+                ("Reconnaître", "Quel chemin explique le verdict sur un mot ?"),
+                (
+                    "Transformer",
+                    "Quels états peut-on retirer ou fusionner sans changer le langage ?",
+                ),
+                ("Construire", "Comment passer d’une expression à un automate ?"),
+                ("Dériver", "Quelles règles de grammaire produisent le mot ?"),
+            ],
+            [108, 372],
         ),
+        Spacer(1, 6 * mm),
+        p("13 démonstrations parmi les 62 algorithmes", "H2FR"),
         p(
-            "Extension de automata-lib  ·  implémentations expliquées  ·  résultats vérifiés",
-            "Intro",
-        ),
-        p(
-            "Base MIT  ·  Caleb Evans — auteurs de automata-lib  ·  "
-            "extension INF352 : Paul AMEDEGNATO",
-            "Intro",
-        ),
-        p(
-            "automata-lib 9.2.0  ·  projet original : https://github.com/caleb531/automata  ·  "
-            "licence : fichier LICENSE",
-            "Intro",
-        ),
-        p(
-            "62 algorithmes documentés  ·  13 approfondis pour la présentation",
-            "Intro",
-        ),
-        Spacer(1, 3 * mm),
-        p("Les 13 démonstrations dans l’ordre de la vidéo", "H2FR"),
-        p(
-            "Repères visuels uniquement  ·  les détails sont expliqués à l’oral",
+            "Les numéros de fiche suivent le sujet. Les colonnes Code et Test donnent accès aux pages correspondantes.",
+            "BodyFR",
         ),
         Spacer(1, 2 * mm),
         Sommaire(),
-        p("Déroulement de la présentation", "H2FR"),
+        Spacer(1, 5 * mm),
+        p("Un même exercice, trois supports", "H2FR"),
         p(
-            "Reconnaissance  ·  trace  ·  graphes  ·  transformations  ·  ε  ·  Thompson  ·  dérivation",
+            "Fiche 15    ·    ExtendedDFA.accepts    →    test_15_reconnaissance    →    notebook, section 15",
             "Intro",
+        ),
+        p(
+            "Les 62 sections de Tous_les_algorithmes.ipynb reprennent les exemples de "
+            "test_cahier_des_charges.py et affichent les résultats obtenus."
         ),
         PageBreak(),
-        p("INF352    /    AVANT LES DÉMONSTRATIONS", "Label"),
-        p("Les deux automates des tests", "H1FR"),
+        p("INF352    /    EXEMPLES DE RÉFÉRENCE", "Label"),
+        p("Deux automates sur le même alphabet", "H1FR"),
         p(
-            "Alphabet  ·  {a, b}      départ  :  flèche extérieure      final  :  double cercle",
-            "Intro",
-        ),
-        p("1    L’automate déterministe d   ·   DFA", "H2FR"),
-        p(
-            "Compteur modulo 3  ·  0 = départ + final",
-            "Intro",
-        ),
-        diagramme(dfa, 450, 154),
-        Spacer(1, 4 * mm),
-        p(
-            "a  →  0 → 1 → 2 → 0      b  →  boucle      « inaccessible »  →  isolé",
+            "Σ = {a, b}      ·      Flèche entrante pour le départ      ·      Double cercle pour un état final",
             "Intro",
         ),
         Spacer(1, 3 * mm),
-        p("2    L’automate non déterministe n   ·   NFA", "H2FR"),
-        p(
-            "s = départ      f = final      ε : s → p",
-            "Intro",
+        p("d    /    Compteur modulo trois   ·   DFA", "H2FR"),
+        diagramme(dfa, 450, 154),
+        Spacer(1, 3 * mm),
+        p("Condition d’acceptation     ·     Le nombre de a est un multiple de trois.", "Intro"),
+        Spacer(1, 3 * mm),
+        p("n    /    Langage a*b   ·   NFA avec ε-transition", "H2FR"),
+        diagramme(nfa, 330, 125),
+        Spacer(1, 3 * mm),
+        p("Condition d’acceptation     ·     Zéro ou plusieurs a suivis d’un seul b.", "Intro"),
+        Spacer(1, 3 * mm),
+        p("Comparer les verdicts", "H2FR"),
+        reperes(
+            [
+                ("Mot", "ε", "b", "aab", "aaab", "aba"),
+                ("Compteur d", "accepté", "accepté", "refusé", "accepté", "refusé"),
+                ("Automate n", "refusé", "accepté", "accepté", "accepté", "refusé"),
+            ],
+            [110, 74, 74, 74, 74, 74],
+            header=True,
         ),
-        diagramme(nfa, 305, 125),
-        Spacer(1, 4 * mm),
-        p(
-            "p --a→ p      p --b→ f      langage  ·  a*b",
-            "Intro",
-        ),
-        Spacer(1, 4 * mm),
-        p("Première démonstration   ·   Reconnaissance", "H2FR"),
-        p(
-            "Sur l’automate d, pourquoi le mot « aaab » est-il accepté alors que « aab » est refusé ?",
-            "Intro",
-        ),
+        Spacer(1, 6 * mm),
         Paragraph(
-            '<link href="#code-15" color="#126d75"><u>Ouvrir la fiche 15</u></link>'
-            '     /     <link href="#test-15" color="#126d75"><u>Voir le test 15</u></link>',
+            '<link href="#code-15" color="#126d75"><u>Fiche 15 · Reconnaissance</u></link>'
+            '     /     <link href="#test-15" color="#126d75"><u>Test sur aaab et aab</u></link>',
             styles["Intro"],
         ),
     ]
