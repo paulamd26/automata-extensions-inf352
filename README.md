@@ -11,10 +11,25 @@ sans être modifiée.
 
 ## Découvrir le projet
 
-- [Documentation PDF exhaustive](docs/Documentation_INF352.pdf) : API et exemples exécutables.
-- [Notebook avec les dessins](examples/Demonstration_INF352.ipynb).
-- [Démonstration des 62 algorithmes](examples/Tous_les_algorithmes.ipynb).
-- [Présentation vidéo et étapes du rendu](video/README.md).
+- [Télécharger la présentation vidéo de Paul AMEDEGNATO (MP4, 241 Mio)](https://github.com/paulamd26/automata-extensions-inf352/releases/download/v1.0/AMEDEGNATO_Paul.mp4) ou [ouvrir la Release v1.0](https://github.com/paulamd26/automata-extensions-inf352/releases/tag/v1.0).
+- [Consulter la documentation PDF](docs/Documentation_INF352.pdf) avec 189 exemples exécutables.
+- [Explorer les automates en images](examples/Demonstration_INF352.ipynb).
+- [Exécuter les 62 algorithmes dans le notebook](examples/Tous_les_algorithmes.ipynb).
+
+### Suivre les 13 démonstrations
+
+La page 2 du PDF donne accès au code et aux tests des 13 algorithmes retenus
+pour la présentation. Les numéros des fiches correspondent aux sections du
+notebook des 62 algorithmes.
+
+| Question | Fiches dans l’ordre de la présentation |
+|---|---|
+| Pourquoi un mot est-il accepté ou refusé ? | 15 Reconnaissance · 16 Trace d’exécution |
+| Quels états peut-on atteindre ou supprimer ? | 01 Parcours en profondeur · 02 Parcours en largeur · 03 États accessibles · 08 Émondage |
+| Comment transformer un automate déterministe ? | 21 Complétion · 22 Complément · 32 Minimisation |
+| Comment passer d’un automate non déterministe à un automate déterministe ? | 34 ε-fermeture · 35 Déterminisation |
+| Comment construire un automate à partir d’une expression régulière ? | 51 Construction de Thompson |
+| Comment une grammaire produit-elle un mot ? | 56 Arbre de dérivation |
 
 ## Installation
 
